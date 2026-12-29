@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ترنسپورت صبابار | میز عملیات</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="workspace.css">
+  <link rel="stylesheet" href="experience.css">
+  <link rel="stylesheet" href="management.css">
+  <link rel="stylesheet" href="case.css">
+  <link rel="stylesheet" href="operations.css?v=ready-actions">
+  <link rel="stylesheet" href="contracts.css">
+  <link rel="stylesheet" href="organization.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-icon">ص</div><div><strong>صبابار</strong><small>سامانه ترنسپورت</small></div></div>
+    <div class="workspace"><span class="workspace-icon">ص</span><div><strong>صبابار</strong><small>فضای عملیات حمل</small></div><span>⌄</span></div>
+    <p class="nav-label">فضای کاری</p>
+    <nav aria-label="منوی اصلی">
+      <button class="nav active" data-page="dashboard"><span>▦</span> نمای کلی</button>
+      <button class="nav" data-page="waybills"><span>▤</span> بارنامه‌ها <em id="nav-count"></em></button>
+      <button class="nav" data-page="payments"><span>◫</span> پرداخت‌ها</button>
+    </nav>
+    <p class="nav-label">مدیریت</p>
+    <nav aria-label="مدیریت"><button class="nav" data-page="parties"><span>♙</span> ذی‌نفعان</button><button class="nav" data-page="contracts"><span>▧</span> قراردادها</button><button class="nav" data-page="reports"><span>◴</span> گزارش‌ها</button><button class="nav" data-page="settings"><span>⚙</span> تنظیمات پرداخت</button></nav>
+    <div class="sidebar-bottom"><div class="demo-indicator"><i></i> محیط نمایشی</div><div class="profile"><span class="avatar">م</span><div><strong>مدیر سامانه</strong><small>کارشناس عملیات</small></div><span>⌄</span></div></div>
+  </aside>
+  <main class="main"><header class="topbar"><div class="crumb">صبابار <span> / </span> <strong id="crumb">نمای کلی</strong></div><div class="top-actions"><span class="demo-tag">داده آزمایشی</span><button class="icon-btn" id="help" aria-label="راهنما">؟</button><span class="top-avatar">م</span></div></header><div id="content" class="content"></div></main>
+</div>
+<div id="overlay" class="overlay hidden"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div id="modal-content"></div></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="workspace.js?v=report-preview"></script>
+<script src="experience.js?v=ready-actions"></script>
+<script src="management.js?v=case-statement"></script>
+<script src="xlsx.full.min.js"></script>
+<script src="waybill-import.js"></script>
+<script src="contract-demo.js?v=excel-import"></script>
+<script src="organization-demo.js?v=member-form"></script>
+</body>
+</html>

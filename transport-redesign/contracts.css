@@ -1,0 +1,18 @@
+#contract-upload-scope fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.contract-multi details {
+  margin-block-start: 6px;
+  padding: 9px 12px;
+  border: 1px solid #d8e4e9;
+  border-radius: 9px;
+  background: #fff;
+}
+.contract-multi summary { cursor: pointer; overflow-wrap: anywhere; }
+.contract-choices { max-height: 10rem; overflow: auto; margin-block-start: 8px; }
+.contract-choices label { display: flex; align-items: center; gap: 6px; padding-block: 4px; }
+.contract-choices input[type="checkbox"] { width: auto; height: auto; margin: 0; }
+.contract-upload-file { margin-block: 16px; padding: 12px; border: 1px dashed #d8e4e9; border-radius: 9px; }
+.contract-upload-file label { display: grid; gap: 6px; }
+.import-error { color: #a52232; }
+.import-warning { color: #8a5800; }
+.import-issues { margin: 6px 0 0; padding-inline-start: 18px; }
+.import-issues li + li { margin-block-start: 6px; }

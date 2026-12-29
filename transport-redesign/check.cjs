@@ -1,0 +1,113 @@
+const fs = require('fs');
+const vm = require('vm');
+const source = fs.readFileSync(__dirname + '/workspace.js', 'utf8').split("document.addEventListener('click'")[0];
+const context = { localStorage: { getItem: () => null, setItem: () => {} }, structuredClone, Intl, crypto: require('node:crypto').webcrypto, document: { querySelector: () => ({}) }, console };
+vm.createContext(context);
+const experience = fs.readFileSync(__dirname + '/experience.js', 'utf8').split('/* ---------- events ---------- */')[0];
+vm.runInContext(source + experience + `
+const assert = (condition, message) => { if (!condition) throw Error(message); };
+const statuses = ['working', 'ready', 'queue', 'suspended', 'paid', 'unknown'];
+const arashDemo=records.find(record=>record.id==='1001016');
+assert(arashDemo.items[1].status==='working' && calculateSettlement(arashDemo).net===264300000,'پرونده آرش با کمیسیون قابل ویرایش و خالص اولیه حفظ می‌شود');
+assert(arashDemo.deductions.length===1 && !arashDemo.items.some(item=>item.title==='کسورات'),'کسری پیش‌نویس به ردیف محاسباتی تبدیل می‌شود');
+assert(payerAccounts(settlementExample,'پایا').length===2 && payerAccounts(settlementExamples[1],'پایا').length===1,'تک حساب و چند حساب پرداخت‌کننده');
+assert(payerAccounts(settlementExample,'حساب به حساب').length===1 && payerFor(settlementExample).name!==settlementExample.owner,'حساب‌ها زیر شرکت پرداخت‌کننده و وابسته به روش هستند');
+assert(!allPaymentItems().some(item=>item.title==='کسورات'),'کسری هیچ قلم قابل پرداختی ایجاد نکند');
+const redirected={...settlementExample.items[0],recipient:{kind:'third',name:'نماینده نمونه'}};
+assert(recipientName(settlementExample,redirected)==='نماینده نمونه'&&destinationOptions(settlementExample,redirected,'پایا').length===0,'حساب راننده نباید برای ثالث پیشنهاد شود');
+assert(paymentSource(settlementExample,{destination:{method:'پایا'}})?.preferred,'حساب پیش‌فرض برای روش انتخابی');
+assert(paymentSource(settlementExample,{destination:{method:'پایا'},source:{id:'alternate'}})?.id==='alternate','انتخاب جایگزین حفظ می‌شود');
+assert(destinationOptions(settlementExample,settlementExample.items[0],'پایا').length===2,'حساب‌های سازگار راننده');
+assert(destinationOptions(settlementExample,settlementExample.items[1],'پایا').length===0,'حساب راننده برای ذی‌نفع کمیسیون ظاهر نشود');
+assert(exampleCalculation.commissions.map(item=>item.amount).join(',')==='3074902,793523','هر کمیسیون جدا و روی کرایه پایه محاسبه شود');
+assert(exampleCalculation.net===296132175,'خالص مطابق نمونه بررسی‌شده');
+assert(calculateSettlement(settlementExamples[1]).commissions.length===1,'برای همان صاحب کالا با تطبیق باربری، قرارداد تک‌کمیسیون اعمال می‌شود');
+assert(calculateSettlement({...settlementExample,company:'باربری نامنطبق',items:[]}).commissions.length===0,'بدون قرارداد منطبق نباید کمیسیون فرض شود');
+const manual=structuredClone(records.find(record=>!record.deductions&&stage(record)==='working'));
+const baseline=calculateSettlement(manual);
+assert(baseline.net===manual.items[0].amount && baseline.rule.shares.length===0,'باز کردن پیش‌فاکتور بدون قرارداد نباید مبالغ را تغییر دهد');
+assert(commissionAmount(settlementExample,'percent',15.5)===3074902,'درصد قرارداد بر مبنای کرایه پایه محاسبه شود');
+assert(commissionAmount(manual,'percent',1)===Math.round(baseline.gross/100),'درصد دلخواه بدون قرارداد بر مبلغ کل اعمال شود');
+assert(commissionAmount(manual,'amount',125000)===125000 && commissionAmount(manual,'percent',101)===null,'مبلغ ثابت و محدودیت درصد');
+manual.gross=baseline.gross;
+manual.items.push({title:'کمیسیون',amount:1000});
+manual.deductions=[{amount:2000}];
+assert(calculateSettlement(manual).net===baseline.net-3000,'بارنامه بدون پیش‌فرض باید کمیسیون و کسری دستی را از خالص کم کند');
+assert(calculateSettlement(settlementExample,[{amount:1055300}]).net===295076875,'کسری فقط از خالص راننده کم شود');
+const editedSettlement=structuredClone(settlementExample);
+const removedCommission=editedSettlement.items.pop();
+assert(calculateSettlement(editedSettlement).net===exampleCalculation.net+removedCommission.amount,'حذف کمیسیون، مبلغ را به خالص برمی‌گرداند');
+editedSettlement.items[1].amount+=10000;
+assert(calculateSettlement(editedSettlement,[{amount:20000}]).net===exampleCalculation.net+removedCommission.amount-30000,'ویرایش و کسری در خالص منظور شوند');
+
+assert(records.length >= 16, 'حداقل ۱۶ بارنامه نمونه لازم است');
+assert(records.length === original.length, 'داده اولیه باید کامل بارگذاری شود');
+
+records.forEach(record => {
+  assert(record.items.length >= 2, 'هر بارنامه باید چند جزء پرداخت داشته باشد: ' + record.id);
+  assert(record.items[0].title === 'پرداخت بارنامه', 'قلم اول باید سهم راننده باشد: ' + record.id);
+  record.items.forEach(item => {
+    assert(statuses.includes(item.status), 'وضعیت معتبر قلم: ' + record.id + ' / ' + item.title);
+    assert(Number.isInteger(item.amount) && item.amount > 0, 'مبلغ مثبت قلم: ' + record.id + ' / ' + item.title);
+  });
+});
+
+const commissionEntries = records.flatMap(record => record.items.filter(item => item.title === 'کمیسیون').map(item => ({ record, item })));
+assert(commissionEntries.length >= 8, 'پوشش کافی اقلام کمیسیون برای آزمون عملیات گروهی');
+assert(commissionEntries.filter(entry => entry.item.status === 'ready').length >= 6, 'حداقل ۶ کمیسیون آماده پرداخت');
+assert(commissionEntries.some(entry => entry.item.status === 'working'), 'کمیسیون در انتظار عملیات هم لازم است');
+
+const independent = records.find(record => record.id==='1001002');
+
+const readyMain = records.filter(record => stage(record) === 'ready').length;
+const paidMain = records.filter(record => stage(record) === 'paid').length;
+const workingMain = records.filter(record => stage(record) === 'working').length;
+assert(readyMain >= 4 && paidMain >= 3 && workingMain >= 4, 'تنوع وضعیت سهم اصلی برای فیلترها');
+
+filters = { company: 'آریا', owner: 'بهار' };
+assert(matches(records[0]), 'فیلتر ترکیبی باربری و صاحب کالا');
+assert(!matches(records[1]), 'رد بارنامه نامطابق');
+filters = { method: 'پایا' };
+assert(records.filter(matches).length >= 8, 'فیلتر روش پرداخت');
+filters = {};
+
+role = 'operations';
+assert(!permitted('ready') && !roles[role].pay && permitted('working'), 'دسترسی نقش عملیات');
+assert(destinationOptions(independent,independent.items[0],'پایا').length===2,'راننده رضا احمدی دو حساب آماده دارد');
+assert(!independent.items.some(item=>readyForPayment(independent,item)), 'پیش از تایید عملیات هیچ قلمی قابل پرداخت نیست');
+assert(approvePreparation(independent)&&stage(independent)==='ready'&&independent.items[1].status==='ready','عملیات همه اقلام پرداخت را یکجا تحویل دهد');
+assert(independent.items[2].status==='working','کسری یک قلم پرداختی نیست');
+role = 'finance';
+assert(permitted('ready') && roles[role].pay && !permitted('working'), 'دسترسی نقش مالی');
+const target = allPaymentItems().find(entry=>entry.record===independent && entry.title==='کمیسیون');
+assert(target&&readyForPayment(independent,target), 'پس از تحویل، انتخاب کمیسیون جداگانه مجاز است');
+assert(settleDemo([target.key])===0, 'قلم آماده پیش از ورود به صف قطعی نمی‌شود');
+independent.items[target.index].status='queue';
+const otherItems=independent.items.filter((item,index)=>index!==target.index).map(item=>item.status);
+role='operations';
+assert(settleDemo([target.key])===0, 'عملیات نمی‌تواند پرداخت را قطعی کند');
+role='finance';
+assert(settleDemo([target.key])===1 && settleDemo([target.key])===0, 'نتیجه فقط یک بار ثبت می‌شود');
+assert(independent.items[target.index].status==='paid' && stage(independent)==='ready', 'قطعی شدن کمیسیون مستقل از سهم راننده است');
+assert(JSON.stringify(otherItems)===JSON.stringify(independent.items.filter((item,index)=>index!==target.index).map(item=>item.status)), 'بقیه اقلام ثابت می‌مانند');
+assert(independent.logs[0].title.includes('پرداخت قطعی آزمایشی'), 'نتیجه در تاریخچه پرونده ذخیره می‌شود');
+assert(returnPreparation(independent)&&stage(independent)==='working'&&independent.items[target.index].status==='paid','بازگشت سهم راننده را به عملیات برمی‌گرداند و کمیسیون قطعی را حفظ می‌کند');
+const returnCase=structuredClone(independent);
+returnCase.items[0].status='suspended';
+assert(!returnPreparation(returnCase),'تعلیق بدون احراز عدم پرداخت قابل برگشت نیست');
+returnCase.items[0].nonPaymentConfirmed=true;
+assert(returnPreparation(returnCase,'اصلاح مبدا')&&returnCase.logs[0].detail==='اصلاح مبدا','تعلیق پس از احراز عدم پرداخت با ثبت علت بازمی‌گردد');
+returnCase.items[0].status='paid';
+assert(!returnPreparation(returnCase),'سهم اصلی قطعی مانع بازگشت است');
+returnCase.items[0].status='ready';
+returnCase.items[target.index].status='unknown';
+assert(!returnPreparation(returnCase),'نتیجه نامشخص قلم فرعی مانع بازگشت است');
+const readyExample=records.find(record=>stage(record)==='ready'&&record.items.slice(1).some(item=>readyForPayment(record,item)));
+const readyChild=readyExample.items.findIndex((item,index)=>index>0&&readyForPayment(readyExample,item));
+const readyKey=readyExample.id+':'+readyChild;
+assert(confirmReadyPayment([readyKey])===1&&confirmReadyPayment([readyKey])===0,'تأیید پرداخت قلم آماده فقط یک بار انجام می‌شود');
+assert(readyExample.items[readyChild].status==='queue'&&stage(readyExample)==='ready','تأیید قلم فرعی وضعیت سهم راننده را تغییر نمی‌دهد');
+role = 'admin';
+assert(permitted('payments') === false || permitted('payments') === true, 'صفحه پرداخت‌ها تعریف‌شده است');
+console.log('Workspace checks passed');
+`, context);

@@ -1,0 +1,27 @@
+{
+  "name": "sababar-transport-ui",
+  "private": true,
+  "scripts": {
+    "build": "esbuild src/main.jsx --bundle --minify --loader:.ttf=file --outfile=../src/Api/wwwroot/assets/transport.js",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "quality": "npm run lint && npm run format:check && npm run build"
+  },
+  "dependencies": {
+    "react": "19.2.3",
+    "react-date-object": "2.1.9",
+    "react-dom": "19.2.3",
+    "react-multi-date-picker": "4.5.2"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.17.0",
+    "esbuild": "0.27.2",
+    "eslint": "9.17.0",
+    "eslint-plugin-react": "^7.37.3",
+    "eslint-plugin-react-hooks": "5.1.0",
+    "eslint-plugin-react-refresh": "0.4.16",
+    "globals": "15.14.0",
+    "prettier": "3.4.2"
+  }
+}
